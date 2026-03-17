@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Capybara Run FINAL</title>
+
+<style>
+body{
+margin:0;
+overflow:hidden;
+font-family:Arial;
+background:#eaeaea;
+}
+
+#game{
+width:100vw;
+height:350px;
+border-bottom:5px solid black;
+position:relative;
+background:linear-gradient(#9be7ff,#ffffff);
+transition:1s;
+}
+
+#capy{
+width:70px;
+height:45px;
+background:#8b5a2b;
+border-radius:30px;
+position:absolute;
+bottom:0;
+left:120px;
+transition:0.1s;
+}
+
+.eye{
+width:7px;
+height:7px;
+background:black;
+border-radius:50%;
+position:absolute;
+top:12px;
+left:50px;
+}
+
+.leg{
+width:10px;
+height:10px;
+background:#5a3b1a;
+position:absolute;
+bottom:-5px;
+border-radius:5px;
+}
+
+.leg1{left:10px;}
+.leg2{left:30px;}
+
+.duck{height:25px;}
+
+.god{
+transform:scale(2);
+background:gold;
+box-shadow:0 0 30px yellow;
+}
+
+.obstacle{
+position:absolute;
+bottom:0;
+background:green;
+}
+
+.bird{
+position:absolute;
+bottom:80px;
+width:40px;
+height:20px;
+background:black;
+}
+
+#score,#high{
+position:absolute;
+right:20px;
+font-size:20px;
+}
+
+#score{top:10px;}
+#high{top:35px;}
+
+</style>
+</head>
+
+<body>
+
+<div id="game">
+<div id="capy">
+<div class="eye"></div>
+<div class="leg leg1"></div>
+<div class="leg leg2"></div>
+</div>
+<div id="score">0</div>
+<div id="high">HI 0</div>
+</div>
+
+<script>
+
+let game = document.getElementById("game")
+let capy = document.getElementById("capy")
+let scoreEl = document.getElementById("score")
+let highEl = document.getElementById("high")
+
+let velocity = 0
+let gravity = -0.7
+let pos = 0
+let duck = false
+let speed = 6
+let score = 0
+let high = localStorage.high || 0
+let god = false
+
+let scoreSpeedNormal = 0.08
+let scoreSpeedGod = 0.8
+
+highEl.innerText="HI "+high
+
+document.addEventListener("keydown",e=>{
+if(e.key==="ArrowUp" && pos===0){
+velocity=12
+}
+if(e.key==="ArrowDown"){
+duck=true
+capy.classList.add("duck")
+}
+if(e.key.toLowerCase()==="x"){
+god=true
+capy.classList.add("god")
+setTimeout(()=>{
+god=false
+capy.classList.remove("god")
+},10000)
+}
+})
+
+document.addEventListener("keyup",e=>{
+if(e.key==="ArrowDown"){
+duck=false
+capy.classList.remove("duck")
+}
+})
+
+function spawn(){
+let o = document.createElement("div")
+
+if(Math.random()<0.7){
+o.className="obstacle"
+o.style.width=30+Math.random()*20+"px"
+o.style.height=40+Math.random()*30+"px"
+o.style.bottom="0px"
+}else{
+o.className="bird"
+o.style.bottom=duck?120:80+"px"
+}
+
+o.style.left="100vw"
+game.appendChild(o)
+
+let move=setInterval(()=>{
+let x=o.offsetLeft-speed
+o.style.left=x+"px"
+
+if(!god){
+if(x<170 && x>100){
+if(o.className==="bird"){
+if(!duck && pos<50) gameOver()
+}else{
+if(pos<50) gameOver()
+}
+}
+}
+
+if(x<-50){
+o.remove()
+clearInterval(move)
+}
+
+},20)
+}
+
+setInterval(spawn,1200)
+
+function physics(){
+velocity+=gravity
+pos+=velocity
+if(pos<0){pos=0;velocity=0}
+capy.style.bottom=pos+"px"
+}
+
+setInterval(()=>{
+physics()
+speed+=0.005
+
+if(god){
+score+=scoreSpeedGod
+}else{
+score+=scoreSpeedNormal
+}
+
+scoreEl.innerText=Math.floor(score)
+
+if(score>high){
+high=Math.floor(score)
+localStorage.high=high
+highEl.innerText="HI "+high
+}
+
+if(Math.floor(score)%500===0){
+game.style.background=Math.floor(score)%1000===0?
+"linear-gradient(#001,#112)":
+"linear-gradient(#9be7ff,#fff)"
+}
+
+},20)
+
+function gameOver(){
+alert("Capybara ตาย 💀")
+location.reload()
+}
+
+</script>
+
+</body>
+</html>
